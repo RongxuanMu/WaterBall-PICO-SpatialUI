@@ -7,6 +7,8 @@ plugins {
 }
 
 android {
+    // Spatial bundles must be stored uncompressed in the APK
+    androidResources { noCompress += "bundle" }
     namespace = "com.pocketworlds.app"
     compileSdk = 35
 

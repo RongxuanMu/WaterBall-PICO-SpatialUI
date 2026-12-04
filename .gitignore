@@ -40,3 +40,7 @@ keystore.properties
 
 # Kotlin compiler caches
 .kotlin/
+
+# VibeLab publishing assets (local upload input, never commit)
+/assets/
+.vibelab/
