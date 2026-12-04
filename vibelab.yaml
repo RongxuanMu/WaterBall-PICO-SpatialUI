@@ -42,7 +42,7 @@ version:
     - 支持窗口、体积、全空间三种形态
 build:
   repo_url: "https://github.com/RongxuanMu/WaterBall-PICO-SpatialUI"
-  repo_visibility: public
+  repo_visibility: private
   tech_stack: android_spatial
   ai_tool: "Claude Code"
   ai_model: "Claude Opus"
