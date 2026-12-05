@@ -309,8 +309,8 @@ fun StageScope.WaterStage() {
             // the room as the water sees it, and the hand joints it collides with: shown with 显示环境 Show room
             val room = Entity()
             val boards = Entity().also { room.addChild(it); boardsRef[0] = it }
-            // the planes the water collides with, in their real outline: with Show room, faint, and lit up where
-            // the water touches one, so you can see what stopped the water; without it, not drawn at all
+            // the detected planes in their real outline, drawn faint with 平面 Planes (drawn only: the water collides
+            // with the mesh); without it, not drawn at all
             // Plane detection and the scanned mesh come in tracking space, like the hands; this content is drawn
             // a little off it (the offset measured on each touch, see calibrate). Everything of the room hangs
             // under one entity moved by that offset, so the mesh lines up with the real room as the hands do.
@@ -354,8 +354,7 @@ fun StageScope.WaterStage() {
                 return out
             }
             var planeBoards: List<PlaneBoard?> = planeBoardsFor(slabs, semantics)
-            // keep up with plane detection as it learns the room: every 1.5 s with Show room on, every 6 s
-            // otherwise (the water still collides with them); a changed set replaces the water's planes and boards
+            // keep up with plane detection as it learns the room while Planes is on: a changed set replaces the boards
             var key = roomKey(slabs)
             // the scanned mesh, when there is one, is what the water collides with and what Show room draws
             var meshBoards = emptyList<PlaneBoard>()
@@ -430,9 +429,10 @@ fun StageScope.WaterStage() {
             scope.launch {
                 var waited = 0L
                 while (true) {
-                    // planes: every 5 s while shown, every 15 s otherwise; read and sorted off the main thread
+                    // planes: every 5 s, read and sorted off the main thread
                     delay(5000); waited += 5000
-                    if (!WaterLook.showPlanes && waited < 15000) continue
+                    // planes are only drawn now (the water collides with the mesh): read them only while shown
+                    if (!WaterLook.showPlanes) continue
                     waited = 0
                     val hpNow = hmd.latestData.hmdPose.position
                     val (_, chosen) = withContext(Dispatchers.Default) { readRoom(hpNow, log = false) }
@@ -441,10 +441,7 @@ fun StageScope.WaterStage() {
                     val k = roomKey(next)
                     if (k == key) continue
                     key = k
-                    WaterControls.pendingRoom = roomPlanes(next)
-                    // the planes are drawn and collided with alongside the mesh; boards are built a frame apart, and
-                    // only while Show room is on (building them cost main-thread time and made the water stutter)
-                    if (!WaterLook.showPlanes) { key = 0L; continue }
+                    // boards are built a frame apart (building them cost main-thread time and made the water stutter)
                     val t0 = System.nanoTime()
                     planeBoards = planeBoardsFor(next, chosen.map { it.first })
                     Log.i(TAG, "stage: plane boards ${(System.nanoTime() - t0) / 1000000} ms (cached ${planeCache.size})")
@@ -468,8 +465,9 @@ fun StageScope.WaterStage() {
             }
             content.addEntity(target); owned.add(target); proxy[0] = target
             model.components.set(WaterComponent(worker, mesh, target, null, mat).also { it.follow = true })
-            // sort the water with the windows (by its real distance) instead of as a separate transparent layer:
-            // otherwise the main window was drawn over the water even when the water was in front of it
+            // sorted as UI so it orders by real distance against the room overlays and other Full Space content.
+            // It does not reach the main window: that is a separate system layer drawn over Full Space content,
+            // whatever the bias (+100 m was tried on device and the panel still cut the ball off)
             model.components.set(SortAsUIElementComponent(0f))
             model.components[WaterComponent::class.java]?.let { wc ->
                 val addFx: (Entity) -> Unit = { e -> e.components.set(SortAsUIElementComponent(0f)); content.addEntity(e); owned.add(e) }
@@ -592,7 +590,9 @@ fun StageScope.WaterStage() {
 private suspend fun loadRoom(head: Vector3, sim: WaterSim, semantics: MutableList<SemanticLabelType>, used: MutableList<Slab>): Float {
     val (floor, chosen) = readRoom(head)
     for ((sem, slab) in chosen) { semantics.add(sem); used.add(slab) }
-    sim.applyRoom(roomPlanes(used))
+    // the water collides with the scanned mesh only (what hides it is what stops it); planes are only drawn
+    // and labelled. The FLOOR plane still sets the endless floor under everything, which holds the water
+    // before the mesh arrives and wherever the scan has holes
     return floor ?: if (head.y > 0.9f) 0f else head.y - 1.2f
 }
 

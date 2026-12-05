@@ -68,8 +68,8 @@ import com.pocketworlds.app.water.rememberWaterNav
 @Composable
 fun HomePage(modifier: Modifier = Modifier, inStage: Boolean = false) {
     val nav = rememberWaterNav()
-    // the Full Space copy of the controls is not the main window: closing it must not close the app
-    if (!inStage) com.pocketworlds.app.water.CloseWithMainWindow()
+    // inStage only narrows the layout (the ball is in Full Space): this is still the main window
+    com.pocketworlds.app.water.CloseWithMainWindow()
     val converter = LocalPhysicalLengthConverter.current
     val ballHalf = remember { converter.dpToLength(BALL_BOX, LengthUnit.Meters) / 2f }
     var askedPermission by remember { mutableStateOf(false) }
@@ -93,8 +93,6 @@ fun HomePage(modifier: Modifier = Modifier, inStage: Boolean = false) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(text = "水球", fontSize = 25.sp, fontWeight = FontWeight(700), color = colorScheme.labelPrimaryLight)
                 Text(text = "Water Ball", fontSize = 14.sp, fontWeight = FontWeight(600), color = colorScheme.labelPrimaryLight.copy(alpha = 0.75f))
-                Spacer(Modifier.height(3.dp))
-                Bi("一团漂浮的水：抓、拉、扔、戳", "A floating blob of water: grab, pull, throw, poke", 11.sp, 0.6f)
             }
             Section("位置", "Where") {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {

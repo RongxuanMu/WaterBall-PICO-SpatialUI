@@ -12,6 +12,9 @@ import com.pico.spatial.ui.foundation.dsl.WorldScale
 import com.pico.spatial.ui.foundation.dsl.Placement
 import com.pico.spatial.ui.platform.resize.ContainerResizeType
 import com.pocketworlds.app.content.HomePage
+import com.pocketworlds.app.content.STAGE_PANEL_W
+import com.pocketworlds.app.water.WaterLook
+import com.pocketworlds.app.water.WaterMode
 import com.pocketworlds.app.water.WaterStage
 import com.pocketworlds.app.water.WaterVolume
 import com.pico.spatial.ui.foundation.dsl.Stage
@@ -27,8 +30,11 @@ fun mainApp(scope: SpatialAppScope) =
         // window 1: the planar launcher, which is also the water's control panel
         DefaultWindowContainer {
             PicoTheme {
-                // fixed size: min = max with manifest resizetype ContentSize, so the window cannot be resized
-                HomePage(Modifier.windowConstraints(minWidth = HOME_W, minHeight = HOME_H, maxWidth = HOME_W, maxHeight = HOME_H))
+                // fixed size: min = max with manifest resizetype ContentSize, so the window cannot be resized.
+                // In Full Space the ball has left the window: it narrows to the controls column alone
+                val inStage = WaterLook.mode == WaterMode.STAGE
+                val w = if (inStage) STAGE_PANEL_W else HOME_W
+                HomePage(Modifier.windowConstraints(minWidth = w, minHeight = HOME_H, maxWidth = w, maxHeight = HOME_H), inStage = inStage)
             }
         }
         // window 2: the water ball, in its own volume

@@ -32,14 +32,14 @@ app:
     - file: assets/demo.mp4
       cover: assets/demo-cover.png
 version:
-  name: "1.0.0"
+  name: "1.0.1"
   notes: |-
-    首个版本：
-    - 新增手部推动、抓取与捧起水球
-    - 新增重力 / 失重 / 溅起 / 聚拢 / 重置五种玩法
-    - 新增多种颜色预设（含“蛋黄”风格）
-    - 新增房间网格、平面识别、物体标签与真实物体遮挡
-    - 支持窗口、体积、全空间三种形态
+    1.0.1 更新：
+    - 全空间模式下主窗口收窄为控制面板，减少对水球的遮挡
+    - 碰撞统一使用房间网格，水被什么挡住就会被什么遮住
+    - 修复从体积切回窗口时水球偶尔卡在窗口前方的问题
+    - 平面显示不再盖住水球
+    - 更新应用图标，精简首页文字
 build:
   repo_url: "https://github.com/RongxuanMu/WaterBall-PICO-SpatialUI"
   repo_visibility: private

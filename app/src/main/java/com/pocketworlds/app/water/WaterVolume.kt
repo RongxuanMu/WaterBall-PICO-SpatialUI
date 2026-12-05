@@ -169,6 +169,26 @@ fun WaterBall(
             }
         }
     }
+    // On the 2D window the panel's depth is measured when the view is first built. Coming back from the volume the
+    // view can be built before it has a size, which measures the panel at the view's centre (0, 0, 0): the ball
+    // then sat out in front of the panel with its front wall behind its back wall and stuck there. Measure again
+    // once the view has its size and put the ball back on the panel.
+    if (onPanel) LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(100)
+            val content = contentRef[0] ?: continue
+            val root = rootRef[0] ?: continue
+            if (!sim.frontZ.isNaN() && sim.frontZ > 0f) break
+            val back = try { content.convertPosition(Vector3.ZERO, ViewCoordinateSpace.Local, content.localSpatialCoordinateSpace) } catch (e: Exception) { continue }
+            if (back.z > -0.01f) continue
+            val k = scale * liveRef[0]
+            sim.frontZ = minOf(2 * sim.wall, -2 * back.z / k - WALL_INSET)
+            root.components[TransformComponent::class.java]?.setPosition(Vector3(0f, 0f, back.z + zOffset))
+            WaterControls.reset = true   // settle again on the panel, on the simulation's own thread
+            Log.i(TAG, "ball: panel measured late, back=$back front=${sim.frontZ}")
+            break
+        }
+    }
     // the ball's own units: the window shows the same water smaller by scaling its root, so it behaves the same
     val sh = half / scale
     val toSim = { px: Float -> converter.dpToLength(with(density) { px.toDp() }, LengthUnit.Meters) / (scale * liveRef[0]) }

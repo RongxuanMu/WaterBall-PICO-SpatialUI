@@ -477,7 +477,13 @@ internal fun planeBoardOf(geo: Any, tint: FloatArray): PlaneBoard? {
         for (t in 0 until n) { both[n * 3 + t * 3] = (t * 3).toShort(); both[n * 3 + t * 3 + 1] = (t * 3 + 2).toShort(); both[n * 3 + t * 3 + 2] = (t * 3 + 1).toShort() }
     }, "plane_surface") ?: return null
     val e = ModelEntity(fillMesh, fillMat).also { it.enabled = false }
+    // the water is sorted as UI; the transparent fill, left out of that, was drawn over it (the egg on the sofa
+    // came out washed in the plane colour). Sorted with it, but pushed back so it always goes before the water
+    e.components.set(SortAsUIElementComponent(PLANE_FILL_BIAS))
     val we = ModelEntity(wire, wireMat)
     e.addChild(we)
     return PlaneBoard(e, fillMat, 0.16f, wireMat).also { it.wireEntity = we }
 }
+
+/** Sort distance added to a plane's fill (metres, negative = further): drawn before the water standing on it. */
+private const val PLANE_FILL_BIAS = -2f
