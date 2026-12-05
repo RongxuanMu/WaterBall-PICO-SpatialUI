@@ -33,7 +33,9 @@ Release signing is optional: put a `keystore.properties` (`storeFile`, `storePas
 - `app/src/main/java/com/pocketworlds/app/content/HomePage.kt`: control panel UI.
 - `app/src/main/java/com/pocketworlds/app/platform/`: app entry and spatial setup.
 
-## Status
+## Known issues
+
+- In Full Space mode, the app window can occlude the 3D water. This may be a current limitation of the PICO Spatial SDK; a fix is in progress.
 
 This is a hobby project and still has a few rough edges. Issues and PRs are welcome.
 
@@ -49,4 +51,4 @@ This is a hobby project and still has a few rough edges. Issues and PRs are welc
 
 现已上架 **PICO VibeLab**：在 PICO Space Pro 上打开 VibeLab，搜索「水球」即可。
 
-还有一些小问题在修，欢迎提 Issue 和 PR。许可证：MIT。
+已知问题：全空间（Full Space）模式下窗口会遮挡 3D 物体，可能是 Spatial SDK 当前的限制，正在尝试解决。欢迎提 Issue 和 PR。许可证：MIT。
